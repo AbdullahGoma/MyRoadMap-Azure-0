@@ -9,8 +9,10 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 var builder = WebApplication.CreateBuilder(args);
 
 // Get Connection String
-var mssqlConn = builder.Configuration.GetConnectionString("DefaultConnectionMsSql");
-   
+var mssqlConn = builder.Configuration
+    .GetConnectionString("DefaultConnectionMsSql")
+    ?? throw new InvalidOperationException("Connection string 'DefaultConnectionMsSql' not found.");
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(mssqlConn));
 
@@ -23,13 +25,15 @@ builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-builder.Services.AddHealthChecks() 
-    .AddSqlite(
+
+
+builder.Services.AddHealthChecks()
+    .AddSqlServer(
         mssqlConn,
-        "SELECT 1",
         name: "Db Check",
         failureStatus: HealthStatus.Unhealthy,
-        tags: new[] { "sql", "sqlserver", "healthcheks" });
+        tags: new[] { "sql", "sqlserver", "healthchecks" });
+
 
 var app = builder.Build();
 
